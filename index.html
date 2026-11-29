@@ -453,12 +453,91 @@ A.vadd=()=>{const n=$('#v_name').value.trim();if(!n)return toast('Nama vendor wa
 A.vfix=d=>{const r=D.vendors.rows.find(x=>x.id===d.id);if(!r)return;r.fix=r.fix?0:1;save('vendors');vlist()};
 
 /* ---------- akses pasangan + ganti password sendiri ---------- */
-const canEdit=()=>(S.access||{})[USER]!=='view';
-const _save=save;save=function(m){if(ROLE!=='admin'&&!canEdit()){toast('Akun Anda hanya memiliki akses melihat.');refresh();return Promise.resolve(false)}return _save(m)};
-const _view=view;view=function(v){document.body.classList.toggle('ro',ROLE!=='admin'&&!canEdit());_view(v)};
-const _set=settings;settings=function(el){_set(el);if(!canEdit())return;
- el.insertAdjacentHTML('beforeend',`<div class="card"><h3>Hak Akses Pasangan</h3><p class="sm">Tentukan apakah akun pasangan hanya dapat melihat, atau dapat mengedit semua data. Akun pertama selalu dapat mengedit.</p>${ACC.slice(1).map(u=>`<label>${esc(u)}<select data-c="acc" data-u="${esc(u)}"><option value="edit" ${(S.access||{})[u]!=='view'?'selected':''}>Dapat melihat &amp; mengedit semua</option><option value="view" ${(S.access||{})[u]==='view'?'selected':''}>Hanya melihat</option></select></label>`).join('')||'<span class="sm">Tambahkan akun kedua terlebih dahulu.</span>'}</div><div class="card"><h3>Ganti Password</h3>${pwBox()}</div>`)};
-C.acc=(d,el)=>{S.access=Object.assign({},S.access,{[d.u]:el.value});save('settings');toast('Hak akses diperbarui')};
+
+/* ---------- AKSES PASANGAN: PERBAIKAN canEdit ---------- */
+
+window.canEdit = function () {
+  return (S.access || {})[USER] !== 'view';
+};
+
+const _saveAccess = save;
+
+save = function (m) {
+  if (ROLE !== 'admin' && !window.canEdit()) {
+    toast('Akun Anda hanya memiliki akses melihat.');
+    refresh();
+    return Promise.resolve(false);
+  }
+  return _saveAccess(m);
+};
+
+const _viewAccess = view;
+
+view = function (v) {
+  document.body.classList.toggle(
+    'ro',
+    ROLE !== 'admin' && !window.canEdit()
+  );
+  _viewAccess(v);
+};
+
+const _settingsAccess = settings;
+
+settings = function (el) {
+  _settingsAccess(el);
+
+  if (!window.canEdit()) return;
+
+  el.insertAdjacentHTML('beforeend', `
+    <div class="card">
+      <h3>Hak Akses Pasangan</h3>
+      <p class="sm">
+        Tentukan hak akses akun kedua.
+      </p>
+
+      ${ACC.slice(1).map(u => `
+        <label>
+          ${esc(u)}
+          <select data-c="acc" data-u="${esc(u)}">
+            <option value="edit"
+              ${(S.access || {})[u] !== 'view' &&
+                (S.access || {})[u] !== 'coordinator'
+                ? 'selected' : ''}>
+              Melihat dan Mengedit Semua
+            </option>
+
+            <option value="view"
+              ${(S.access || {})[u] === 'view' ? 'selected' : ''}>
+              Melihat Saja
+            </option>
+
+            <option value="coordinator"
+              ${(S.access || {})[u] === 'coordinator' ? 'selected' : ''}>
+              Koordinator Utama
+            </option>
+          </select>
+        </label>
+      `).join('') || `
+        <span class="sm">Tambahkan akun kedua terlebih dahulu.</span>
+      `}
+    </div>
+
+    <div class="card">
+      <h3>Ganti Password</h3>
+      ${pwBox()}
+    </div>
+  `);
+};
+
+C.acc = (d, el) => {
+  S.access = Object.assign({}, S.access, {
+    [d.u]: el.value
+  });
+
+  save('settings');
+  toast('Hak akses diperbarui');
+};
+
 
 /* ---------- ADMIN ---------- */
 const GB=1073741824,USE=12*GB,COL=['#002C88','#E4C17A','#5A9E8A','#B36A83','#7C6BB1'];
