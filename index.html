@@ -376,5 +376,116 @@ document.addEventListener('input',e=>{const b=e.target.closest('[data-i]');if(!b
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='lp'||e.target.id==='lu'))doLogin()});
 
 $('#lgW').src=$('#lgB').src;localTheme();
-if(T)boot();else{$('#login').classList.remove('hide')}
+addEventListener('DOMContentLoaded',()=>{if(T)boot();else{$('#login').classList.remove('hide')}});
+</script>
+<!-- ===== PATCH ANKAHTU: tempel TEPAT SEBELUM </body> pada Index.html (setelah </script> lama) ===== -->
+<style>
+#app.admin aside,#app.admin .mt{display:none!important}
+#app.admin main{margin:0 auto;max-width:980px;width:100%}
+.card,.btn,.vcard,.crow{transition:transform .2s,box-shadow .2s,opacity .2s}
+.card:hover{box-shadow:0 10px 28px color-mix(in srgb,var(--p) 14%,transparent)}
+.btn:active{transform:scale(.97)}
+.ring{width:170px;height:170px;border-radius:50%;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 16px),#000 calc(100% - 15px));mask:radial-gradient(farthest-side,transparent calc(100% - 16px),#000 calc(100% - 15px));transition:background .5s}
+.crow{border:1px solid var(--line);border-radius:14px;margin:10px 0;background:#fff}
+.crow-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;cursor:pointer;flex-wrap:wrap}
+.crow-h:hover{background:var(--tint)}
+.acts{display:none;gap:8px;flex-wrap:wrap;padding:0 14px 14px}.acts.open{display:flex}
+.chev svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;transition:transform .25s}.chev.open svg{transform:rotate(180deg)}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.vcard{border:1px solid var(--line);border-top:3px solid var(--p);border-radius:16px;padding:14px;background:#fff;display:flex;flex-direction:column;gap:6px}
+.vcard:hover{transform:translateY(-3px);box-shadow:0 12px 26px color-mix(in srgb,var(--p) 14%,transparent)}
+.vcard.fx{background:var(--tint)}
+.vtag{font-size:.72rem;background:var(--tint2);color:var(--p);border-radius:20px;padding:2px 9px;align-self:flex-start;font-weight:600}
+.pro{color:#1b7a4b;font-size:.82rem}.con{color:#a33a3a;font-size:.82rem}
+.ro [data-a=add],.ro [data-a=edit],.ro [data-a=del],.ro [data-a=recall],.ro [data-a=vadd],.ro [data-a=vfix],.ro [data-a=target],.ro [data-a=saveset],.ro .vform{display:none!important}
+.ro input[type=checkbox]{pointer-events:none}
+.sbar{height:16px;background:var(--tint2);border-radius:10px;overflow:hidden}.sbar i{display:block;height:100%;background:var(--p);transition:width .6s}
+</style>
+<script>
+(function(){
+/* ---------- tampilan & data awal ---------- */
+NAV[5]=['concept','palette','Rundown Acara'];
+Object.assign(MODS.concept,{t:'Rundown Acara',meta:null,note:'Pilih versi acara lalu klik <b>List Rekomendasi</b> untuk mengisi rundown otomatis. Semua baris tetap bisa diubah.'});
+delete RECOMMENDATIONS.concept;
+const VC=['Venue','Katering','Dekorasi','MUA','Fotografer/Video','Busana','Undangan','Musik/MC','Transport','Lainnya'];
+MODS.vendors.cols=[{k:'name',l:'Nama Vendor',req:1},{k:'cat',l:'Kategori',o:VC},{k:'loc',l:'Lokasi Vendor'},{k:'price',l:'Harga (Rp)',n:1},{k:'pros',l:'Keunggulan',ta:1},{k:'cons',l:'Kekurangan',ta:1},{k:'pic',l:'Kontak'},{k:'fix',l:'Vendor fiks',c:1}];
+delete MODS.vendors.note;
+const RUN={
+'Islami':[['07:00','Persiapan & rias pengantin','MUA'],['08:30','Tamu inti tiba, registrasi','Penerima tamu'],['09:00','Pembukaan & pembacaan Ayat Suci Al-Qur’an','MC / Qari'],['09:15','Khutbah nikah','Penghulu'],['09:30','Akad nikah & ijab kabul','Wali / Penghulu'],['09:50','Doa & penandatanganan buku nikah','Penghulu'],['10:15','Foto bersama keluarga','Fotografer'],['11:00','Resepsi terpisah / tertib & ceramah singkat','MC'],['12:30','Makan & penutup doa','Katering']],
+'Adat Sunda':[['06:00','Rias & busana adat Sunda','MUA'],['08:00','Siraman','Keluarga'],['09:00','Akad nikah','Penghulu'],['10:00','Sawer panganten','Pangeuyeukan'],['10:30','Nincak endog','Keluarga'],['11:00','Buka pintu & ngaleupaskeun japati','Keluarga'],['11:30','Huap lingkung (suap-suapan)','Orang tua'],['12:00','Resepsi, makan & hiburan kecapi suling','MC / Katering']],
+'Adat Jawa':[['05:00','Siraman & midodareni (malam sebelumnya)','Keluarga'],['07:00','Rias paes & busana Jawa','MUA'],['09:00','Akad nikah','Penghulu'],['10:00','Panggih: balangan gantal','Dukun manten'],['10:20','Wiji dadi (injak telur) & sinduran','Dukun manten'],['10:40','Kacar-kucur & dulangan','Orang tua'],['11:00','Sungkeman','Pengantin'],['12:00','Resepsi, makan & gamelan','MC / Katering']],
+'Intimate':[['09:00','Keluarga inti tiba','Koordinator'],['09:30','Akad nikah','Penghulu'],['10:00','Doa & penandatanganan','Penghulu'],['10:15','Foto keluarga','Fotografer'],['11:00','Makan bersama (maks. 30–50 tamu)','Katering'],['12:30','Penutup','Keluarga']],
+'Normal':[['06:00','Persiapan & rias','MUA'],['08:00','Keluarga & tamu inti tiba','Penerima tamu'],['09:00','Akad nikah','Penghulu / Wali'],['10:00','Foto keluarga','Fotografer'],['11:00','Resepsi dimulai','MC'],['12:00','Makan & hiburan','Katering'],['13:30','Penutupan acara','MC']],
+'Luxury':[['05:30','Rias & gaun / busana premium','MUA'],['08:00','Welcome drink & registrasi VIP','Penerima tamu'],['09:00','Akad nikah (live music)','Penghulu'],['10:00','Sesi foto & video sinematik','Tim dokumentasi'],['11:00','Grand entrance resepsi','MC'],['11:30','Fine dining & performance','Katering / Artis'],['13:00','Potong kue, toss & first dance','MC'],['14:00','Penutupan & souvenir eksklusif','Koordinator']]};
+function mk(k,x){const r={id:uid()};
+ if(k==='concept')Object.assign(r,{time:x[0],act:x[1],pic:x[2],note:''});
+ else if(k==='coordTasks')Object.assign(r,{task:x[0],phase:x[1],pic:'Koordinator Utama',phone:'',done:0});
+ else if(k==='timeline')Object.assign(r,{task:x[0],pic:'',date:'',when:'',done:0});
+ else if(k==='kua')Object.assign(r,{item:x[0],note:x[1],done:0});
+ else Object.assign(r,{item:x[0],cat:x[1],qty:1,est:0,real:0,paid:0,done:0});return r}
+A.recall=d=>{const k=d.k;ens(k);const list=k==='concept'?RUN[$('#ver').value]:RECOMMENDATIONS[k];
+ const nm=r=>(r.item||r.task||r.act||'')+'|'+(r.time||''),have=new Set(D[k].rows.map(nm));let n=0;
+ list.forEach(x=>{const r=mk(k,x);if(!have.has(nm(r))){D[k].rows.push(r);n++}});save(k);render();toast(n?n+' rekomendasi ditambahkan':'Semua rekomendasi sudah ada')};
+
+/* ---------- modul generik (tanpa kartu rekomendasi lama) ---------- */
+mod=function(el,k){const M=MODS[k];ens(k);if(k==='vendors')return vend(el);
+ let h=`<h2>${iconSvg(M.i)} ${M.t}</h2>`;if(M.note)h+=`<div class="card note">${M.note}</div>`;if(k==='savings')h+=savHead();
+ const has=k==='concept'||RECOMMENDATIONS[k];
+ h+=`<div class="card"><div class="tb">${k==='concept'?`<label style="margin:0">Versi Acara<select id="ver">${Object.keys(RUN).map(v=>`<option>${v}</option>`).join('')}</select></label>`:''}<button class="btn" data-a="add" data-k="${k}">＋ Tambah</button>${has?`<button class="btn" data-a="recall" data-k="${k}">✨ List Rekomendasi</button>`:''}<input type="search" id="q" placeholder="Cari..." data-i="q"><button class="btn s" data-a="pdf" data-k="${k}">⬇ PDF</button><button class="btn s" data-a="xls" data-k="${k}">⬇ Spreadsheet</button></div>${has?'<p class="sm">Tabel dimulai kosong. Klik “List Rekomendasi” untuk mengisi otomatis.</p>':''}<div id="sum"></div><div class="tw" id="tw"></div></div>`;
+ el.innerHTML=h;tbl(k)};
+
+/* ---------- vendor: kotak informasi + filter + tabel fiks ---------- */
+const price=v=>+v||0,RNG={'':[0,1e15],'a':[0,5e6],'b':[5e6,2e7],'c':[2e7,5e7],'d':[5e7,1e15]};
+function vend(el){el.innerHTML=`<h2>${iconSvg('handshake')} Vendor Pernikahan</h2>
+ <div class="card"><div class="tb"><input type="search" id="vq" placeholder="Cari vendor yang sudah dimasukkan..." style="flex:1;max-width:none"><select id="vc" style="max-width:200px"><option value="">Semua kategori</option>${VC.map(c=>`<option>${c}</option>`).join('')}</select><select id="vp" style="max-width:200px"><option value="">Semua harga</option><option value="a">&lt; Rp 5 jt</option><option value="b">Rp 5–20 jt</option><option value="c">Rp 20–50 jt</option><option value="d">&gt; Rp 50 jt</option></select></div></div>
+ <div class="card vform"><h3>＋ Tambahkan Vendor</h3><div class="two"><label>Nama Vendor<input id="v_name" maxlength="80"></label><label>Kategori<select id="v_cat">${VC.map(c=>`<option>${c}</option>`).join('')}</select></label><label>Lokasi Vendor<input id="v_loc" maxlength="120"></label><label>Harga (Rp)<input id="v_price" type="number" min="0"></label><label>Keunggulan<textarea id="v_pros" rows="2" maxlength="300"></textarea></label><label>Kekurangan<textarea id="v_cons" rows="2" maxlength="300"></textarea></label></div><button class="btn" data-a="vadd">Tambahkan ke Kotak Vendor</button></div>
+ <h3>Kotak Vendor Kandidat</h3><div id="vcards" class="vgrid"></div>
+ <div class="card" style="margin-top:18px"><h3>✅ Daftar Vendor Fiks</h3><div id="vfix" class="tw"></div></div>`;vlist()}
+function vlist(){const q=(($('#vq')||{}).value||'').toLowerCase(),c=($('#vc')||{}).value||'',[lo,hi]=RNG[($('#vp')||{}).value||''],rows=D.vendors.rows;
+ const f=rows.filter(r=>!r.fix&&(!c||r.cat===c)&&price(r.price)>=lo&&price(r.price)<=hi&&(!q||JSON.stringify(r).toLowerCase().includes(q)));
+ $('#vcards').innerHTML=f.map(r=>`<div class="vcard"><span class="vtag">${esc(r.cat||'Lainnya')}</span><b style="font-size:1.05rem">${esc(r.name)}</b><div class="sm">📍 ${esc(r.loc||'Lokasi belum diisi')}</div><div style="font-weight:700;color:var(--p)">${rp(r.price)}</div><div class="pro">＋ ${esc(r.pros||'-')}</div><div class="con">－ ${esc(r.cons||'-')}</div><div class="tb" style="margin:6px 0 0"><button class="btn" data-a="vfix" data-id="${r.id}">Jadikan Fiks</button><button class="btn s" data-a="edit" data-k="vendors" data-id="${r.id}">Ubah</button><button class="btn r" data-a="del" data-k="vendors" data-id="${r.id}">Hapus</button></div></div>`).join('')||'<div class="card sm" style="grid-column:1/-1">Belum ada vendor yang cocok.</div>';
+ const fx=rows.filter(r=>r.fix).sort((a,b)=>String(a.cat).localeCompare(b.cat));
+ $('#vfix').innerHTML=`<div class="chips"><span class="chip">${fx.length} vendor fiks</span><span class="chip">Total ${rp(fx.reduce((s,r)=>s+price(r.price),0))}</span></div><table><tr><th>Kategori Kebutuhan</th><th>Vendor</th><th>Lokasi</th><th>Harga</th><th>Kontak</th><th></th></tr>${fx.map(r=>`<tr><td>${esc(r.cat)}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.loc)}</td><td>${rp(r.price)}</td><td>${esc(r.pic)||'—'}</td><td><button class="btn s" data-a="vfix" data-id="${r.id}">Batalkan fiks</button></td></tr>`).join('')||'<tr><td colspan="6" class="sm">Belum ada vendor fiks.</td></tr>'}</table>`}
+document.addEventListener('input',e=>{if(e.target.id==='vq')vlist()});
+document.addEventListener('change',e=>{if(e.target.id==='vc'||e.target.id==='vp')vlist()});
+A.vadd=()=>{const n=$('#v_name').value.trim();if(!n)return toast('Nama vendor wajib diisi.');
+ D.vendors.rows.push({id:uid(),name:n,cat:$('#v_cat').value,loc:$('#v_loc').value.trim(),price:+$('#v_price').value||0,pros:$('#v_pros').value.trim(),cons:$('#v_cons').value.trim(),pic:'',fix:0});save('vendors');vend($('#main'));toast('Vendor ditambahkan')};
+A.vfix=d=>{const r=D.vendors.rows.find(x=>x.id===d.id);if(!r)return;r.fix=r.fix?0:1;save('vendors');vlist()};
+
+/* ---------- akses pasangan + ganti password sendiri ---------- */
+const canEdit=()=>(S.access||{})[USER]!=='view';
+const _save=save;save=function(m){if(ROLE!=='admin'&&!canEdit()){toast('Akun Anda hanya memiliki akses melihat.');refresh();return Promise.resolve(false)}return _save(m)};
+const _view=view;view=function(v){document.body.classList.toggle('ro',ROLE!=='admin'&&!canEdit());_view(v)};
+const _set=settings;settings=function(el){_set(el);if(!canEdit())return;
+ el.insertAdjacentHTML('beforeend',`<div class="card"><h3>Hak Akses Pasangan</h3><p class="sm">Tentukan apakah akun pasangan hanya dapat melihat, atau dapat mengedit semua data. Akun pertama selalu dapat mengedit.</p>${ACC.slice(1).map(u=>`<label>${esc(u)}<select data-c="acc" data-u="${esc(u)}"><option value="edit" ${(S.access||{})[u]!=='view'?'selected':''}>Dapat melihat &amp; mengedit semua</option><option value="view" ${(S.access||{})[u]==='view'?'selected':''}>Hanya melihat</option></select></label>`).join('')||'<span class="sm">Tambahkan akun kedua terlebih dahulu.</span>'}</div><div class="card"><h3>Ganti Password</h3>${pwBox()}</div>`)};
+C.acc=(d,el)=>{S.access=Object.assign({},S.access,{[d.u]:el.value});save('settings');toast('Hak akses diperbarui')};
+
+/* ---------- ADMIN ---------- */
+const GB=1073741824,USE=12*GB,COL=['#002C88','#E4C17A','#5A9E8A','#B36A83','#7C6BB1'];
+const tgt=ST=>+(ST&&ST.target)||+localStorage.getItem('ank_tg')||0;
+function drawStor(ST){const e=$('#stor');if(!e)return;const per=ST.storage||[],used=ST.driveUsed!=null?ST.driveUsed:per.reduce((s,x)=>s+x.bytes,0),p=Math.min(100,used/USE*100);
+ e.innerHTML=`<div class="sm"><b>${(used/GB).toFixed(2)} GB</b> terpakai dari <b>12 GB</b> jatah pasangan (Drive 15 GB, 3 GB dicadangkan untuk lain-lain) · ${p.toFixed(1)}%</div><div class="sbar" style="margin:8px 0"><i style="width:${p}%"></i></div><div class="sm">Sisa jatah: ${Math.max(0,(USE-used)/GB).toFixed(2)} GB · tersinkron otomatis dari Google Drive <span id="stt"></span></div>${per.map(x=>`<div class="sm" style="margin-top:10px">${esc(x.names)} · ${(x.bytes/1048576).toFixed(2)} MB</div><div class="sbar"><i style="width:${Math.min(100,x.bytes/USE*100)}%"></i></div>`).join('')}`;
+ const t=$('#stt');if(t)t.textContent='(diperbarui '+new Date().toLocaleTimeString('id-ID')+')'}
+function ringBg(ST){const inc=ST.income||0,T=tgt(ST),base=Math.max(T,inc,1);let acc=0;const seg=Object.entries(ST.byPackage||{}).map((x,i)=>{const a=acc/base*100;acc+=x[1];return `${COL[i%5]} ${a}% ${acc/base*100}%`});if(acc<base)seg.push(`#e8edf5 ${acc/base*100}% 100%`);return seg.length?`conic-gradient(${seg.join(',')})`:'conic-gradient(#e8edf5 0 100%)'}
+adminView=async function(){try{$('#app').classList.add('admin');LIST=await api('aList');const ST=await api('aStats');window._ST=ST;
+ const td=new Date().toISOString().slice(0,10),ex=c=>c.expiry<td,T=tgt(ST),pc=T?Math.min(999,ST.income/T*100):0;
+ $('#main').innerHTML=`<h2>${iconSvg('users')} Admin ANKAHTU</h2><div class="chips"><span class="chip">${LIST.length} pasangan</span><span class="chip">${LIST.filter(c=>c.status==='active'&&!ex(c)).length} aktif</span><span class="chip w">${LIST.filter(c=>ex(c)).length} kedaluwarsa</span><span class="chip w">${LIST.filter(c=>c.status!=='active').length} nonaktif</span></div>
+ <div class="card"><h3>Penyimpanan Google Drive (realtime)</h3><div id="stor"></div></div>
+ <div class="card"><h3>Pemasukan Langganan</h3><div class="tb"><b>Target pemasukan (Rp):</b><input type="number" id="itg" min="0" value="${T}"><button class="btn" data-a="settg">Simpan Target</button></div>
+ <div style="display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin:12px 0"><div class="ring" style="background:${ringBg(ST)}"></div><div><div class="chips"><span class="chip">Diterima ${rp(ST.income)}</span><span class="chip">Target ${rp(T)}</span><span class="chip">Capaian ${T?pc.toFixed(1)+'%':'—'}</span></div>${Object.entries(ST.byPackage||{}).map((x,i)=>`<div class="sm"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${COL[i%5]}"></i> ${esc(x[0])}: ${rp(x[1])} (${T?(x[1]/T*100).toFixed(1):0}% dari target)</div>`).join('')||'<span class="sm">Belum ada transaksi.</span>'}</div></div>
+ <h4>Catat Pembayaran</h4><div class="two"><label>Pasangan<select id="payid">${LIST.map(c=>`<option value="${esc(c.id)}">${esc(c.name1)} &amp; ${esc(c.name2)}</option>`).join('')}</select></label><label>Tanggal<input type="date" id="paydate" value="${td}"></label><label>Nominal (Rp)<input type="number" id="payamount" min="1"></label><label>Paket / Kategori<input id="paypack" value="Langganan"></label><label>Catatan<input id="paynote" maxlength="200"></label></div><button class="btn" data-a="apay">Simpan Pembayaran</button></div>
+ <div class="card"><h3>Tambah Pasangan Baru</h3><div class="two"><label>Nama Pasangan 1<input id="a1" maxlength="60"></label><label>Nama Pasangan 2<input id="a2" maxlength="60"></label><label>Email akun<input id="au" type="email" placeholder="pasangan@email.com"></label><label>Password awal<div class="tb" style="margin:0"><input id="ap" type="text" readonly placeholder="Klik tombol acak" style="flex:1"><button class="btn s" type="button" data-a="genpw">🎲 Buat PW Acak</button></div></label><label>Masa berlaku (bulan)<input type="number" id="am" value="12" min="1" max="120"></label></div><p class="sm">Password acak ini hanya password awal; pasangan dapat menggantinya sendiri di menu Pengaturan.</p><button class="btn" data-a="acreate">Buat Akun</button></div>
+ <div class="card"><h3>Daftar Pasangan</h3>${LIST.map(c=>`<div class="crow"><div class="crow-h" data-a="atoggle" data-id="${c.id}"><span><b>${esc(c.name1)} &amp; ${esc(c.name2)}</b><div class="sm">${c.users.map(esc).join(' · ')} · sampai ${esc(c.expiry)}</div></span><span style="display:flex;gap:10px;align-items:center"><span class="chip ${c.status!=='active'||ex(c)?'w':''}">${c.status!=='active'?'Nonaktif':ex(c)?'Kedaluwarsa':'Aktif'}</span><span class="chev line-ico" id="ch_${c.id}"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></span></div><div class="acts" id="ac_${c.id}"><button class="btn s" data-a="aext" data-id="${c.id}">Perpanjang</button><button class="btn s" data-a="atog" data-id="${c.id}" data-st="${c.status==='active'?'inactive':'active'}">${c.status==='active'?'Nonaktifkan':'Aktifkan'}</button><button class="btn s" data-a="aedit" data-id="${c.id}">Ubah</button></div></div>`).join('')||'<span class="sm">Belum ada pasangan.</span>'}</div>
+ <div class="tb" style="justify-content:center;margin:26px 0"><button class="btn s" data-a="adminpw">Ganti Password</button><button class="btn r" data-a="logout">Keluar</button></div>`;
+ drawStor(ST);clearInterval(window._stI);window._stI=setInterval(async()=>{if(ROLE!=='admin'||!T_alive()){clearInterval(window._stI);return}try{const s=await api('aStats');window._ST=s;drawStor(s)}catch(e){}},20000)}catch(e){fail(e)}};
+const T_alive=()=>!!SS.getItem('tk');
+A.atoggle=d=>{const a=$('#ac_'+d.id),c=$('#ch_'+d.id);a.classList.toggle('open');c.classList.toggle('open')};
+A.genpw=()=>{const L='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ',N='23456789',al=L+N,b=crypto.getRandomValues(new Uint32Array(10));let p=[...b].map(x=>al[x%al.length]);p[0]=L[b[0]%L.length];p[1]=N[b[1]%N.length];$('#ap').value=p.sort(()=>0.5-Math.random()).join('');toast('Password acak dibuat. Catat dan berikan ke pasangan.')};
+A.settg=async()=>{const v=Math.max(0,+$('#itg').value||0);localStorage.setItem('ank_tg',v);try{await api('aSetTarget',{amount:v})}catch(e){}adminView();toast('Target pemasukan disimpan')};
+A.adminpw=()=>{$('#main').innerHTML=`<div class="card"><h3>Ganti Password Admin (min. 10 karakter, huruf + angka)</h3>${pwBox()}</div><div class="tb" style="justify-content:center"><button class="btn s" data-a="aback">← Kembali</button><button class="btn r" data-a="logout">Keluar</button></div>`};
+A.aback=()=>adminView();
+const _lo=logout;logout=async function(s){clearInterval(window._stI);$('#app').classList.remove('admin');document.body.classList.remove('ro');return _lo(s)};
+const _ml=metaLines;metaLines=function(k,raw){return k==='concept'?[]:_ml(k,raw)};
+if(T&&ROLE==='admin')adminView();
+})();
 </script></body></html>
