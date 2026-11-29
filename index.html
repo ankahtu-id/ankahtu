@@ -488,4 +488,418 @@ const _lo=logout;logout=async function(s){clearInterval(window._stI);$('#app').c
 const _ml=metaLines;metaLines=function(k,raw){return k==='concept'?[]:_ml(k,raw)};
 if(T&&ROLE==='admin')adminView();
 })();
-</script></body></html>
+</script>
+
+<style>
+/* ANKAHTU - akses koordinator */
+#app.coordinator aside,
+#app.coordinator .mt {
+  display: none !important;
+}
+#app.coordinator main {
+  margin: 0 auto !important;
+  width: 100%;
+  max-width: 900px;
+}
+.coord-head {
+  padding: 22px;
+  border-radius: 16px;
+  background: var(--p);
+  color: white;
+  margin-bottom: 18px;
+}
+.coord-task {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px;
+  border-bottom: 1px solid #0001;
+}
+.coord-task input {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+.coord-task.done .coord-task-name {
+  text-decoration: line-through;
+  opacity: .55;
+}
+.coord-contact {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #0001;
+}
+.coord-contact small {
+  display: block;
+  opacity: .7;
+}
+.undo-btn {
+  margin: 0 0 10px;
+}
+</style>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= AKSES KOORDINATOR ================= */
+
+  const oldApplyLoad = applyLoad;
+
+  applyLoad = function (r) {
+    oldApplyLoad(r);
+    window.ANKAHTU_ACCESS_MODE = r.accessMode || 'edit';
+  };
+
+  function coordinatorView() {
+    document.body.classList.remove('ro');
+    $('#app').classList.add('coordinator');
+
+    const tasks = (D.coordTasks && D.coordTasks.rows) || [];
+    const contacts = (D.team && D.team.rows) || [];
+    const completed = tasks.filter(x => !!x.done).length;
+    const progress = tasks.length
+      ? Math.round(completed / tasks.length * 100)
+      : 0;
+
+    $('#nav').innerHTML = `
+      <a data-a="logout">
+        ${iconSvg('logout')}<span>Keluar</span>
+      </a>`;
+
+    $('#main').innerHTML = `
+      <div class="coord-head">
+        <div style="font-size:.8rem;letter-spacing:2px">
+          ANKAHTU WEDDING PLANNER
+        </div>
+        <h2>Panel Koordinator Utama</h2>
+        <p>Kelola checklist persiapan dan lihat kontak tim acara.</p>
+        <div style="font-size:2rem;font-weight:700">${progress}%</div>
+        <div>${completed} dari ${tasks.length} tugas selesai</div>
+      </div>
+
+      <section class="card">
+        <h3>Checklist Tugas Koordinator</h3>
+        <div class="bar">
+          <i style="width:${progress}%"></i>
+        </div>
+        ${
+          tasks.length
+            ? tasks.map((r, i) => `
+              <label class="coord-task ${r.done ? 'done' : ''}">
+                <input type="checkbox"
+                  data-c="coordDone"
+                  data-id="${esc(r.id)}"
+                  ${r.done ? 'checked' : ''}>
+                <span>
+                  <span class="coord-task-name">
+                    <b>${i + 1}. ${esc(r.task || 'Tugas')}</b>
+                  </span>
+                  <small>
+                    ${esc(r.phase || 'Tahap belum ditentukan')}
+                    ${r.pic ? ' · ' + esc(r.pic) : ''}
+                  </small>
+                </span>
+              </label>
+            `).join('')
+            : '<p class="sm">Belum ada checklist. Minta pasangan mengisi rekomendasi checklist terlebih dahulu.</p>'
+        }
+      </section>
+
+      <section class="card">
+        <h3>Kontak Tim Acara</h3>
+        ${
+          contacts.length
+            ? contacts.map(r => `
+              <div class="coord-contact">
+                <div>
+                  <b>${esc(r.name || 'Tanpa nama')}</b>
+                  <small>${esc(r.role || r.type || 'Tim acara')}</small>
+                  <small>${esc(r.phone || 'Nomor belum diisi')}</small>
+                </div>
+                ${
+                  r.phone
+                    ? `<button class="btn s" data-a="copyPhone"
+                        data-phone="${esc(r.phone)}">Salin Nomor</button>`
+                    : ''
+                }
+              </div>
+            `).join('')
+            : '<p class="sm">Belum ada kontak tim yang dimasukkan.</p>'
+        }
+      </section>
+
+      <div style="text-align:center;margin:22px">
+        <button class="btn r" data-a="logout">Keluar dari Akun</button>
+      </div>
+    `;
+  }
+
+  const oldBoot = boot;
+
+  boot = async function () {
+    await oldBoot();
+
+    if (
+      ROLE !== 'admin' &&
+      window.ANKAHTU_ACCESS_MODE === 'coordinator'
+    ) {
+      coordinatorView();
+    }
+  };
+
+  const oldView = view;
+
+  view = function (v) {
+    if (
+      ROLE !== 'admin' &&
+      window.ANKAHTU_ACCESS_MODE === 'coordinator'
+    ) {
+      coordinatorView();
+      return;
+    }
+
+    $('#app').classList.remove('coordinator');
+    oldView(v);
+  };
+
+  C.coordDone = function (d, el) {
+    const row = (D.coordTasks.rows || []).find(x => x.id === d.id);
+    if (!row) return;
+
+    row.done = el.checked ? 1 : 0;
+
+    save('coordTasks').then(ok => {
+      if (ok && window.ANKAHTU_ACCESS_MODE === 'coordinator') {
+        coordinatorView();
+      }
+    });
+  };
+
+  A.copyPhone = async function (d) {
+    const phone = String(d.phone || '').trim();
+    if (!phone) return;
+
+    try {
+      await navigator.clipboard.writeText(phone);
+      toast('Nomor kontak berhasil disalin.');
+    } catch (e) {
+      const input = document.createElement('textarea');
+      input.value = phone;
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand('copy');
+      input.remove();
+      toast('Nomor kontak disalin.');
+    }
+  };
+
+  /* ================= PILIHAN HAK AKSES ================= */
+
+  const oldSettings = settings;
+
+  settings = function (el) {
+    oldSettings(el);
+
+    if (!canEdit()) return;
+
+    document.querySelectorAll('select[data-c="acc"]').forEach(select => {
+      const current = select.value || 'edit';
+
+      select.innerHTML = `
+        <option value="edit">Melihat dan Mengedit Semua</option>
+        <option value="view">Melihat Saja</option>
+        <option value="coordinator">Koordinator Utama</option>
+      `;
+
+      select.value = current;
+    });
+  };
+
+  C.acc = function (d, el) {
+    S.access = Object.assign({}, S.access, {
+      [d.u]: el.value
+    });
+
+    D.settings = S;
+    save('settings').then(ok => {
+      if (ok) toast('Hak akses akun diperbarui.');
+    });
+  };
+
+  /* ================= RINGKASAN KEBUTUHAN ================= */
+
+  const oldTbl = tbl;
+
+  tbl = function (k) {
+    oldTbl(k);
+
+    if (k !== 'needs') return;
+
+    const rows = (D.needs && D.needs.rows) || [];
+
+    const estimated = rows.reduce(
+      (sum, r) => sum + (Number(r.est) || 0), 0
+    );
+
+    const actual = rows.reduce(
+      (sum, r) => sum + (Number(r.real) || 0), 0
+    );
+
+    const difference = estimated - actual;
+
+    const summary = document.createElement('div');
+    summary.className = 'chips';
+    summary.innerHTML = `
+      <span class="chip">Jumlah kebutuhan: ${rows.length} item</span>
+      <span class="chip">Total estimasi: ${rp(estimated)}</span>
+      <span class="chip">Total realisasi: ${rp(actual)}</span>
+      <span class="chip ${difference < 0 ? 'w' : ''}">
+        Selisih: ${rp(difference)}
+      </span>
+    `;
+
+    const target = $('#sum');
+    if (target) target.appendChild(summary);
+  };
+
+  /* ================= UNDO REKOMENDASI ================= */
+
+  const undoHistory = {};
+
+  const undoModules = [
+    'needs',
+    'seserahan',
+    'timeline',
+    'kua',
+    'coordTasks',
+    'concept'
+  ];
+
+  function rememberRows(k) {
+    if (undoModules.indexOf(k) < 0 || !D[k]) return;
+
+    undoHistory[k] = undoHistory[k] || [];
+
+    undoHistory[k].push(
+      JSON.parse(JSON.stringify(D[k].rows || []))
+    );
+
+    if (undoHistory[k].length > 20) {
+      undoHistory[k].shift();
+    }
+  }
+
+  A.undoRec = function (d) {
+    const k = d.k;
+    const history = undoHistory[k] || [];
+
+    if (!history.length) {
+      toast('Belum ada tindakan yang bisa dibatalkan.');
+      return;
+    }
+
+    D[k].rows = history.pop();
+
+    save(k).then(ok => {
+      if (ok) {
+        render();
+        toast('Tindakan terakhir berhasil dibatalkan.');
+      }
+    });
+  };
+
+  const oldRecall = A.recall;
+
+  if (oldRecall) {
+    A.recall = function (d, b) {
+      rememberRows(d.k);
+      return oldRecall(d, b);
+    };
+  }
+
+  const oldAddRec = A.addrec;
+
+  if (oldAddRec) {
+    A.addrec = function (d, b) {
+      rememberRows(d.k);
+      return oldAddRec(d, b);
+    };
+  }
+
+  const oldDelete = A.del;
+
+  if (oldDelete) {
+    A.del = function (d, b) {
+      rememberRows(d.k);
+      return oldDelete(d, b);
+    };
+  }
+
+  const oldMod = mod;
+
+  mod = function (el, k) {
+    oldMod(el, k);
+
+    if (
+      undoModules.indexOf(k) < 0 ||
+      !$('#main') ||
+      !$('#main').querySelector('[data-a="recall"]')
+    ) return;
+
+    const toolbar = $('#main').querySelector('.tb');
+    if (!toolbar) return;
+
+    const button = document.createElement('button');
+    button.className = 'btn s undo-btn';
+    button.textContent = '↶ Batalkan Tindakan Terakhir';
+    button.dataset.a = 'undoRec';
+    button.dataset.k = k;
+
+    toolbar.insertBefore(button, toolbar.firstChild);
+  };
+
+  /* ================= TARGET PEMASUKAN ADMIN ================= */
+
+  A.settg = async function () {
+    const amount = Math.max(0, Number($('#itg').value) || 0);
+
+    try {
+      await api('aSetTarget', { amount: amount });
+      toast('Target pemasukan berhasil disimpan.');
+      await adminView();
+    } catch (e) {
+      fail(e);
+    }
+  };
+
+  /* ================= SALIN NOMOR DI TABEL UMUM ================= */
+
+  const oldRender = render;
+
+  render = function () {
+    oldRender();
+
+    document.querySelectorAll('#tw a[href^="https://wa.me/"]').forEach(a => {
+      const phone = a.textContent.trim();
+      const span = document.createElement('span');
+      span.textContent = phone + ' ';
+
+      const button = document.createElement('button');
+      button.className = 'btn s';
+      button.textContent = 'Salin';
+      button.dataset.a = 'copyPhone';
+      button.dataset.phone = phone;
+
+      a.replaceWith(span, button);
+    });
+  };
+
+})();
+</script>
+</body>
+</html>
