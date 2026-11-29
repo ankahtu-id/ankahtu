@@ -406,6 +406,7 @@ addEventListener('DOMContentLoaded',()=>{if(T)boot();else{$('#login').classList.
 (function(){
 /* ---------- tampilan & data awal ---------- */
 NAV[5]=['concept','palette','Rundown Acara'];
+ MODS.seserahan.cols.find(c=>c.k==='qty').cnt=1;
 Object.assign(MODS.concept,{t:'Rundown Acara',meta:null,note:'Pilih versi acara lalu klik <b>List Rekomendasi</b> untuk mengisi rundown otomatis. Semua baris tetap bisa diubah.'});
 delete RECOMMENDATIONS.concept;
 const VC=['Venue','Katering','Dekorasi','MUA','Fotografer/Video','Busana','Undangan','Musik/MC','Transport','Lainnya'];
