@@ -292,15 +292,7 @@ function tbl(k){const M=MODS[k],rows=D[k].rows,q=(($('#q')||{}).value||'').toLow
  const sum=c=>rows.reduce((a,x)=>a+(+x[c.k]||0),0);
  s+=`<div class="chips"><span class="chip">Total ${rows.length} data</span>${k==='savings'?`<span class="chip">Total mutasi ${rp(sum({k:'amt'}))}</span>`:M.cols.filter(c=>c.n).map(c=>`<span class="chip">${esc(c.l.split(' (')[0])}: ${c.cnt?sum(c):rp(sum(c))}</span>`).join('')}${k==='vendors'?`<span class="chip w">Sisa bayar ${rp(sum({k:'price'})-sum({k:'dp'}))}</span>`:''}</div>`;$('#sum').innerHTML=s;
  const f=rows.filter(r=>!q||JSON.stringify(r).toLowerCase().includes(q)).sort(sorter(k));
- $('#tw').innerHTML=`<table><tr><th>No.</th>${M.cols.map(c=>`<th>${esc(c.l)}</th>`).join('')}<th></th></tr>${f.map((r,i)=>`<tr><td>${i+1}</td>${M.cols.map(c=>`<td>${c.auto?esc(autoH(r.date,S.date)||'—'):c.c?`<input type="checkbox" data-c="tog" data-k="${k}" data-field="${c.k}" data-id="${r.id}" ${r[c.k]?'checked':''}>`:
-c.k === 'phone' && r[c.k]
-  ? `<span>${esc(r[c.k])}</span>
-     <button class="btn s"
-       data-a="copyPhone"
-       data-phone="${esc(r[c.k])}">
-       Salin Nomor
-     </button>`
-  : ...
+ $('#tw').innerHTML=`<table><tr><th>No.</th>${M.cols.map(c=>`<th>${esc(c.l)}</th>`).join('')}<th></th></tr>${f.map((r,i)=>`<tr><td>${i+1}</td>${M.cols.map(c=>`<td>${c.auto?esc(autoH(r.date,S.date)||'—'):c.c?`<input type="checkbox" data-c="tog" data-k="${k}" data-field="${c.k}" data-id="${r.id}" ${r[c.k]?'checked':''}>`:c.k==='phone'&&r[c.k]?`<span>${esc(r[c.k])}</span> <button class="btn s" data-a="copyPhone" data-phone="${esc(r[c.k])}">Salin</button>`:c.o?esc(lbl(c,r[c.k])):c.n?(c.cnt?(+r[c.k]||0):rp(r[c.k])):esc(r[c.k])||'&#8212;'}</td>`).join('')}<td style="white-space:nowrap"><button class="btn s" data-a="edit" data-k="${k}" data-id="${r.id}"><span class="line-ico"><svg viewBox="0 0 24 24"><path d="m4 16-.8 4.8L8 20l11-11-4-4Z"/><path d="m13.5 6.5 4 4"/></svg></span></button> <button class="btn r" data-a="del" data-k="${k}" data-id="${r.id}"><span class="line-ico"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></span></button></td></tr>`).join('')||`<tr><td colspan="${M.cols.length+2}" class="sm">Belum ada data.</td></tr>`}</table>`}
 
 function fld(c,v){const id='f_'+c.k,x=v==null?'':v;if(c.auto)return `<input id="${id}" type="text" value="Otomatis dari tanggal Hari H" disabled>`;if(c.c)return `<br><input type="checkbox" id="${id}" ${x?'checked':''}>`;if(c.o)return `<select id="${id}">${opts(c).map(o=>`<option value="${esc(o[0])}" ${o[0]===x?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`;if(c.ta)return `<textarea id="${id}" rows="3" maxlength="600">${esc(x)}</textarea>`;return `<input id="${id}" type="${c.n?'number':c.d?'date':'text'}" ${c.n?'step="any"':'maxlength="600"'} value="${esc(x)}">`}
 function edit(k,id){const M=MODS[k],r=id?D[k].rows.find(x=>x.id===id):{};if(id&&!r)return;if(k==='savings'&&!id)r.date=new Date().toISOString().slice(0,10);
@@ -638,11 +630,11 @@ if(T&&ROLE==='admin')adminView();
 
   const oldApplyLoad = applyLoad;
 
-  applyLoad = function (r) {
-    oldApplyLoad(r);
-    window.ANKAHTU_ACCESS_MODE = r.accessMode || 'edit';
-  };
-
+applyLoad = function (r) {
+  oldApplyLoad(r);
+  window.ANKAHTU_ACCESS_MODE =
+    ((S.access || {})[USER] === 'coordinator') ? 'coordinator' : 'edit';
+};
   function coordinatorView() {
     document.body.classList.remove('ro');
     $('#app').classList.add('coordinator');
