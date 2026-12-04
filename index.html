@@ -140,21 +140,7 @@ table tr:hover{filter:none;background:color-mix(in srgb,var(--p) 18%,#fff)}
 .concept-field{border-bottom-color:var(--line)}
 @media(max-width:850px){.lg-wp{display:none}}
 </style><script>
-window.addEventListener('error',function(e){try{
-var NL=String.fromCharCode(10),b=document.getElementById('dbg');
-if(!b){b=document.createElement('pre');b.id='dbg';b.style.cssText='position:fixed;left:0;right:0;bottom:0;max-height:55vh;overflow:auto;margin:0;padding:10px;background:#300;color:#fff;font:12px/1.4 monospace;z-index:9999;white-space:pre-wrap';(document.body||document.documentElement).appendChild(b)}
-var t='ERROR: '+e.message+NL+'(lokasi versi Google) baris '+e.lineno+', kolom '+e.colno+NL;
-var sc=document.scripts,blocked=false;
-for(var i=0;i<sc.length;i++){var x=sc[i].text;if(x.length<2000)continue;
-t+='script#'+i+' panjang='+x.length+NL;
-var bad=[];for(var p=0;p<x.length&&bad.length<6;p++){var c=x.charCodeAt(p);if(c>126||(c<32&&c!==10&&c!==13&&c!==9))bad.push(p+':'+c)}
-t+='karakter aneh: '+(bad.join(' ')||'tidak ada')+NL;
-var ln=x.split(NL);
-var fails=function(n){try{new Function(ln.slice(0,n).join(NL))}catch(er){if(er.name==='EvalError')blocked=true;return /Invalid or unexpected/.test(er.message)}return false};
-if(fails(ln.length)){var lo=1,hi=ln.length;while(lo<hi){var mid=(lo+hi)>>1;if(fails(mid))hi=mid;else lo=mid+1}
-t+='TOKEN TAK VALID di baris script '+lo+' dari '+ln.length+NL+ln[lo-1].slice(0,220)+NL}
-else t+=(blocked?'(eval diblokir, analisis tidak bisa)':'tidak ada token tak valid ditemukan')+NL}
-b.textContent+=t+NL}catch(z){}});
+
 </script>
 </head><body>
 
@@ -187,6 +173,9 @@ async function api(a,p){
  if(API_ID.indexOf('GANTI')===0)throw new Error('API_ID belum diisi di Index.html.');
  let txt;try{const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({t:T,a:a,p:p||{}}),redirect:'follow'});txt=await res.text()}catch(e){throw new Error('Gagal terhubung ke server. Periksa API_ID dan pengaturan deployment.')}
  return parseRes(txt)}
+const SB_URL='https://abcdxyz.supabase.co';
+const SB_KEY='kunci anon dari catatan';
+const GAS_URL='https://script.google.com/macros/s/.../exec';
 /* =====================================================================
    ANKAHTU · ADAPTER SUPABASE  (pengganti fungsi api() yang lama)
 
@@ -461,9 +450,7 @@ const A={
 };
 const C={
  tog:d=>{const r=D[d.k].rows.find(x=>x.id===d.id);if(r){r[$(`[data-c=tog][data-id="${d.id}"]`).dataset.field||'done']=$(`[data-c=tog][data-id="${d.id}"]`).checked?1:0;save(d.k);tbl(d.k);if(CUR==='dash'||d.k==='needs'||d.k==='seserahan')render()}},
- img:async(d,el)=>{if(!el.files[0])return;try{const prev=(D[d.m]||{}).img||'',old=dataBytes(prev),budget=Math.max(0,PHOTO_LIMIT-(photoBytes()-old));const im=await img(el.files[0],+d.w,+d.q,budget);D[d.m]=Object.assign(D[d.m]||{},{img:im});const ok=await save(d.m);if(!ok){D[d.m].img=prev;return}settings($('#main'))}catch(e){toast(''+e.message)}},
- theme:liveT
-};
+ img:async(d,el)=>{if(!el.files[0])return;try{toast('Mengunggah foto...');const prev=(D[d.m]||{}).img||'';const im=await img(el.files[0],+d.w,+d.q,900000);const r=await api('upImg',{slot:d.m,d:im});D[d.m]=Object.assign(D[d.m]||{},{img:r.url});const ok=await save(d.m);if(!ok){D[d.m].img=prev;return}settings($('#main'))}catch(e){toast(''+e.message)}},
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a](b.dataset,b);else if(e.target.id==='modal')closeM()});
 document.addEventListener('change',e=>{const b=e.target.closest('[data-c]');if(b&&C[b.dataset.c])C[b.dataset.c](b.dataset,b)});
 document.addEventListener('input',e=>{const b=e.target.closest('[data-i]');if(!b)return;if(b.dataset.i==='q')tbl(CUR);if(b.dataset.i==='theme')liveT()});
