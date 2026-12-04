@@ -187,7 +187,100 @@ async function api(a,p){
  if(API_ID.indexOf('GANTI')===0)throw new Error('API_ID belum diisi di Index.html.');
  let txt;try{const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({t:T,a:a,p:p||{}}),redirect:'follow'});txt=await res.text()}catch(e){throw new Error('Gagal terhubung ke server. Periksa API_ID dan pengaturan deployment.')}
  return parseRes(txt)}
-function toast(m){document.querySelectorAll('#toast').forEach(x=>x.remove());const t=document.createElement('div');t.id='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2800)}
+/* =====================================================================
+   ANKAHTU · ADAPTER SUPABASE  (pengganti fungsi api() yang lama)
+
+   CARA PASANG di Index.html (lihat README.md bagian "Ubah Index.html"):
+   Hapus blok lama mulai dari   const API_ID='AKfy...
+   sampai tepat sebelum         function toast(m){...
+   (itu mencakup API_ID, API_URL, parseRes, dan async function api),
+   lalu tempel SELURUH isi file ini di tempat yang sama.
+   Kontrak api(aksi, parameter) dan bentuk hasilnya SAMA dengan yang lama,
+   jadi kode lain di Index.html tidak perlu diubah.
+   ===================================================================== */
+const SB_URL='https://ISI_PROJECT_REF.supabase.co';
+const SB_KEY='ISI_PUBLISHABLE_ATAU_ANON_KEY';               // aman dipublikasikan, dijaga oleh RLS
+const GAS_URL='https://script.google.com/macros/s/ISI_DEPLOYMENT_ID_GATEWAY_BARU/exec';
+
+const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{
+  storage:{getItem:k=>SS.getItem(k),setItem:(k,v)=>SS.setItem(k,v),removeItem:k=>{try{SS.removeItem?SS.removeItem(k):SS.setItem(k,'')}catch(e){}}},
+  persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+
+const DEF_THEME={p:'#002C88',a:'#002C88',bg:'#ffffff',ft:'#1F2A44',font:'Poppins'};
+let lastAccess='';
+
+async function sess(){const {data}=await sb.auth.getSession();if(!data.session)throw new Error('SESSION');return data.session}
+async function rpc(fn,args){
+  await sess();
+  const {data,error}=await sb.rpc(fn,args||{});
+  if(error){if(error.status===401||/jwt/i.test(error.message||''))throw new Error('SESSION');throw new Error(error.message||'Terjadi kesalahan.')}
+  return data}
+async function gas(a,p){
+  const s=await sess();let o;
+  try{
+    const r=await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({jwt:s.access_token,a:a,p:p||{}})});
+    o=await r.json();
+  }catch(e){throw new Error('Gagal terhubung ke server. Periksa internet Anda lalu coba lagi.')}
+  if(!o.ok){if(o.e==='SESSION')throw new Error('SESSION');throw new Error(o.e||'Terjadi kesalahan.')}
+  return o.d}
+function chkPw(pw,min){pw=String(pw||'');if(pw.length<min||!/[A-Za-z]/.test(pw)||!/\d/.test(pw))throw new Error('Password minimal '+min+' karakter dan kombinasi huruf + angka.')}
+
+async function api(a,p){
+  p=p||{};
+  switch(a){
+    /* ---------- sesi ---------- */
+    case 'login':{
+      const email=String(p.username||'').trim().toLowerCase();
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))throw new Error('Silakan masuk menggunakan alamat email yang valid.');
+      const {error}=await sb.auth.signInWithPassword({email:email,password:String(p.password||'')});
+      if(error){if(error.status===429)throw new Error('Terlalu banyak percobaan. Coba lagi beberapa menit lagi.');throw new Error('Username atau password salah.')}
+      try{const c=await rpc('my_context');return{token:'sb',role:c.role}}
+      catch(e){await sb.auth.signOut();throw e}}
+    case 'logout': await sb.auth.signOut();return 1;
+
+    /* ---------- data pasangan ---------- */
+    case 'load':{
+      const r=await rpc('load_all'),d=r.data||{};
+      const st=d.settings||{name1:r.couple.name1,name2:r.couple.name2,date:'',theme:DEF_THEME};
+      st.access=r.access;d.settings=st;lastAccess=JSON.stringify(r.access);
+      return{data:d,accounts:r.accounts,couple:r.couple,user:r.user,accessMode:r.mode}}
+    case 'save':{
+      const m=p.m,d=Object.assign({},p.d||{}),acc=d.access,exp=(d._v==null?null:d._v);
+      delete d.access;delete d._v;
+      if(m==='settings'&&acc&&JSON.stringify(acc)!==lastAccess){await rpc('set_access',{p_access:acc});lastAccess=JSON.stringify(acc)}
+      const r=await rpc('save_module',{p_module:m,p_data:d,p_expected:exp});
+      if(r&&r.conflict&&m==='settings'){const f=await rpc('load_all');r.data.access=f.access;lastAccess=JSON.stringify(f.access)}
+      return r}
+
+    /* ---------- akun ---------- */
+    case 'changePw':{
+      const me=(await sess()).user.email;
+      chkPw(p.pw,ROLE==='admin'?10:8);
+      const {error:e1}=await sb.auth.signInWithPassword({email:me,password:String(p.old||'')});
+      if(e1)throw new Error('Password lama salah.');
+      const {error:e2}=await sb.auth.updateUser({password:String(p.pw)});
+      if(e2)throw new Error(e2.message||'Gagal mengganti password.');
+      return 1}
+    case 'changeEmail': return gas('changeEmail',{email:p.email,password:p.password});
+    case 'addPartner':  return gas('addPartner',{username:p.username,password:p.password});
+
+    /* ---------- foto (Google Drive lewat gateway) ---------- */
+    case 'upImg': return gas('upImg',{slot:p.slot,d:p.d});
+    case 'delImg':return gas('delImg',{slot:p.slot});
+
+    /* ---------- admin ---------- */
+    case 'aList':  return rpc('admin_list');
+    case 'aStats': return rpc('admin_stats');
+    case 'aSetTarget': return rpc('admin_set_target',{p_amount:+p.amount||0});
+    case 'aPayAdd': return rpc('admin_pay_add',{p_id:String(p.id||''),p_date:p.date||null,p_amount:+p.amount||0,p_package:p.package||'Langganan',p_note:p.note||''});
+    case 'aExtend': return rpc('admin_extend',{p_id:p.id,p_months:parseInt(p.months,10)||0});
+    case 'aUpdate': return rpc('admin_update_couple',{p_id:p.id,p_name1:p.name1==null?null:String(p.name1),p_name2:p.name2==null?null:String(p.name2),p_expiry:p.expiry||null,p_status:p.status||null});
+    case 'aCreate': return gas('aCreate',p);
+    case 'aReset':  return gas('aReset',p);
+  }
+  throw new Error('Aksi tidak dikenal.');
+}
+ function toast(m){document.querySelectorAll('#toast').forEach(x=>x.remove());const t=document.createElement('div');t.id='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2800)}
 function fail(e){if(e&&e.message==='SESSION'){toast('Sesi berakhir, silakan masuk lagi.');logout(true);return}toast(''+(e&&e.message||e))}
 
 /* ================= tema ================= */
