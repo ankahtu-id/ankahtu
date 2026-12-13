@@ -1063,5 +1063,122 @@ ankUiV2();
 $('#lgB').style.setProperty('--lg','url("'+LOGO+'")');localTheme();
 addEventListener('DOMContentLoaded',()=>{if(T)boot();else{$('#login').classList.remove('hide')}});
 </script>
+<style>
+/* ===== PATCH v3 ===== */
+/* logo ke tengah */
+.side-logo{text-align:center!important;padding:2px 8px 18px!important}
+.side-logo .lgm{margin:0 auto!important}
+.lg-brand{left:50%!important;transform:translateX(-50%)!important}
+.lg-brand img{margin:0 auto}
+
+/* foto pasangan besar */
+.d-r1{grid-template-columns:minmax(320px,.9fr) 1.6fr!important}
+.d-prof{align-items:center;text-align:center;gap:16px}
+.d-ph{flex-direction:column!important;align-items:center!important;text-align:center;width:100%;gap:16px!important}
+.d-av{width:100%!important;max-width:360px;height:auto!important;aspect-ratio:4/5;flex:none!important;border-radius:26px!important;font-size:4rem!important;box-shadow:0 16px 34px rgba(28,117,188,.28)!important}
+.d-av img{width:100%;height:100%;object-fit:cover}
+.d-pf{width:100%}
+
+/* tile & kartu */
+.d-tiles{grid-template-columns:repeat(2,1fr)!important}
+.d-r3.r4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:1500px){.d-r3.r4{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.d-r3.r4,.d-tiles{grid-template-columns:1fr!important}}
+@media(max-width:1180px){.d-r1{grid-template-columns:1fr!important}}
+.btn .rk{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-right:6px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<script>
+(function(){
+'use strict';
+
+/* ---------- 30 font ---------- */
+var NEWF=['Inter','Roboto','Open Sans','Lato','Quicksand','Work Sans','Josefin Sans','Crimson Text','EB Garamond','PT Serif','Karla','Rubik','Mulish','Spectral','Bitter','Fondamento'];
+NEWF.forEach(function(f){if(FONTS.indexOf(f)<0)FONTS.push(f)});
+var lk=document.createElement('link');lk.rel='stylesheet';
+lk.href='https://fonts.googleapis.com/css2?'+NEWF.filter(function(f){return f!=='Fondamento'}).map(function(f){return 'family='+f.replace(/ /g,'+')+':wght@400;700'}).join('&')+'&display=swap';
+document.head.appendChild(lk);
+
+/* ---------- warna dikunci, hanya font yang bisa diganti ---------- */
+var _at=window.applyTheme;
+window.applyTheme=function(t){
+ t=Object.assign({},t||{},{p:'#8B5A2B',a:'#8B5A2B',bg:'#ffffff',ft:'#3d2b1f'});
+ _at(t);
+};
+try{if(S&&S.theme){S.theme.p=S.theme.a='#8B5A2B';S.theme.bg='#ffffff';S.theme.ft='#3d2b1f'}}catch(e){}
+
+/* ---------- pengaturan: hanya font ---------- */
+var _set=window.settings;
+window.settings=function(el){
+ _set(el);
+ var cards=el.querySelectorAll('.card');
+ for(var i=0;i<cards.length;i++){
+  var h=cards[i].querySelector('h3');
+  if(h&&/Tema/i.test(h.textContent)){
+   var cur=(S.theme&&S.theme.font)||'Poppins';
+   cards[i].innerHTML='<h3>Jenis Font</h3><div class="sm">Pilih font yang paling nyaman dibaca. Warna aplikasi tidak diubah.</div>'+
+    '<label>Pilih font<select id="fn" data-c="theme">'+FONTS.map(function(f){return '<option value="'+f+'" style="font-family:\''+f+'\'" '+(f===cur?'selected':'')+'>'+f+'</option>'}).join('')+'</select></label>'+
+    '<p id="fprev" style="font-size:1.05rem;margin:10px 0">Contoh: Selamat menempuh hari istimewa, 12 Desember 2026.</p>'+
+    '<button class="btn" data-a="savetheme">Simpan Font</button>';
+   var s=cards[i].querySelector('#fn'),pv=cards[i].querySelector('#fprev');
+   var up=function(){pv.style.fontFamily="'"+s.value+"',sans-serif"};up();s.addEventListener('change',up);
+   break;
+  }
+ }
+};
+
+/* ---------- dashboard ---------- */
+function gaugeSvg(pct,col){
+ var size=150,th=13,r=(size-th)/2-2,c=2*Math.PI*r,cx=size/2,p=Math.max(0,Math.min(100,pct||0));
+ var s='<svg viewBox="0 0 '+size+' '+size+'" role="img"><circle cx="'+cx+'" cy="'+cx+'" r="'+(r+th/2-3)+'" fill="none" stroke="currentColor" stroke-opacity=".55" stroke-width="2.5"/>';
+ if(p>0)s+='<circle cx="'+cx+'" cy="'+cx+'" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="'+th+'" stroke-linecap="round" stroke-dasharray="'+(c*p/100)+' '+c+'" transform="rotate(-90 '+cx+' '+cx+')"/>';
+ return s+'<text x="'+cx+'" y="'+(cx+10)+'" text-anchor="middle" font-size="30" font-weight="700" fill="'+col+'">'+Math.round(p)+'%</text></svg>';
+}
+var _dash=window.dash;
+window.dash=function(el){
+ _dash(el);
+ /* hapus tombol unduh, tile total kebutuhan, judul Data Persiapan */
+ var pill=el.querySelector('.d-pill[data-a="pdf"]');if(pill)pill.remove();
+ var tl=el.querySelector('.d-tile[data-v="needs"]');if(tl)tl.remove();
+ var ttl=el.querySelector('.d-r1 > section:nth-child(2) .d-title');if(ttl)ttl.style.display='none';
+ /* biaya dibayar + saldo tersedia */
+ var sm=sums(),total=sm.a+sm.b,spent=sm.spent,avail=sm.available;
+ var r3=el.querySelector('.d-r3');
+ if(r3){
+  var secs=r3.querySelectorAll(':scope > section');
+  if(secs[1]){
+   var pSpent=total>0?Math.min(100,spent/total*100):0;
+   secs[1].innerHTML='<div class="d-g">'+gaugeSvg(pSpent,'#7DB93A')+'<div><div class="lb">Biaya Dibayar</div><div class="vl">'+rp(spent)+'</div><span class="d-bd nt">Dari Kebutuhan &amp; Seserahan yang sudah dibayar</span></div></div>';
+   var sec=document.createElement('section');sec.className='d-card';
+   var pAv=total>0?Math.max(0,Math.min(100,avail/total*100)):0;
+   sec.innerHTML='<div class="d-g">'+gaugeSvg(pAv,avail>=0?'#27AE60':'#E53935')+'<div><div class="lb">Saldo Tersedia</div><div class="vl">'+rp(avail)+'</div><span class="d-bd '+(avail>=0?'up':'dn')+'">Tabungan masuk '+rp(total)+' &minus; biaya dibayar '+rp(spent)+'</span></div></div>';
+   secs[1].after(sec);
+   r3.classList.add('r4');
+  }
+ }
+};
+
+/* ---------- ikon List Rekomendasi ---------- */
+var RK='<svg class="rk" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>';
+var _mod=window.mod;
+window.mod=function(el,k){
+ _mod(el,k);
+ var b=el.querySelector('[data-a="recall"]');
+ if(b)b.innerHTML=RK+'List Rekomendasi';
+ if(k==='concept'&&window._ver){var s=el.querySelector('#ver');if(s)s.value=window._ver}
+};
+document.addEventListener('change',function(e){if(e.target&&e.target.id==='ver')window._ver=e.target.value});
+
+/* ---------- rundown: versi baru menggantikan versi sebelumnya ---------- */
+var _rec=A.recall;
+A.recall=function(d,b){
+ if(d.k!=='concept')return _rec(d,b);
+ var ver=$('#ver').value,list=RUN[ver];if(!list)return;
+ ens('concept');remember('concept');
+ D.concept.rows=list.map(function(x){return mk('concept',x)});
+ window._ver=ver;save('concept');render();
+ toast('Rundown versi '+ver+' diterapkan, versi sebelumnya diganti');
+};
+})();
+</script>
 </body>
 </html>
