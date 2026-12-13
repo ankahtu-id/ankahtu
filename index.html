@@ -1176,9 +1176,10 @@ A.recall=function(d,b){
  ens('concept');remember('concept');
  D.concept.rows=list.map(function(x){return mk('concept',x)});
  window._ver=ver;save('concept');render();
- toast('Rundown versi '+ver+' diterapkan, versi sebelumnya diganti');
+  toast('Rundown versi '+ver+' diterapkan, versi sebelumnya diganti');
 };
 })();
+</script>
 <style>
 /* ===== PATCH v4: komposisi dashboard ===== */
 .d-top{display:grid;grid-template-columns:minmax(300px,.75fr) 2fr;gap:20px;align-items:stretch}
@@ -1280,6 +1281,4 @@ window.dash=function(el){
 };
 })();
 </script>
-</script>
 </body>
-</html>
