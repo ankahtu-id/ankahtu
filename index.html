@@ -759,24 +759,21 @@ async function api(a,p){
     case 'changeEmail':{const r=await fn('changeEmail',{email:p.email,password:p.password});await sb.auth.refreshSession();return r}
     case 'addPartner': return fn('addPartner',{username:p.username,password:p.password});
 
-    /* foto: Supabase Storage, langsung dari browser */
-    case 'upImg':{
-      const cid=await myCid(),m=/^data:image\/jpeg;base64,([A-Za-z0-9+\/=]+)$/.exec(String(p.d||''));
-      if(!m)throw new Error('Foto harus berformat JPEG.');
-      const bin=atob(m[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
-      if(u.length>PHOTO_MAX)throw new Error('Foto terlalu besar (maksimal 1 MB).');
-      const slot=String(p.slot||'photo1').replace(/[^a-z0-9]/gi,'').slice(0,12)||'photo1',path=cid+'/'+slot+'_'+Date.now()+'.jpg';
-      const up=await sb.storage.from(BUCKET).upload(path,u,{contentType:'image/jpeg',cacheControl:'31536000'});
-      if(up.error)throw new Error('Gagal mengunggah foto: '+up.error.message);
-      const ls=await sb.storage.from(BUCKET).list(cid,{limit:100});
-      const old=(ls.data||[]).filter(f=>f.name.indexOf(slot+'_')===0&&cid+'/'+f.name!==path).map(f=>cid+'/'+f.name).sort().slice(0,-1);
-      if(old.length)await sb.storage.from(BUCKET).remove(old);
-      return{url:sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl}}
-    case 'delImg':{
-      const cid=await myCid(),slot=String(p.slot||'photo1').replace(/[^a-z0-9]/gi,'').slice(0,12);
-      const ls=await sb.storage.from(BUCKET).list(cid,{limit:100});
-      const all=(ls.data||[]).filter(f=>f.name.indexOf(slot+'_')===0).map(f=>cid+'/'+f.name);
-      if(all.length)await sb.storage.from(BUCKET).remove(all);return 1}
+/* foto: Supabase Storage, langsung dari browser */
+case 'upImg':{
+  const cid=await myCid(),m=/^data:image\/jpeg;base64,([A-Za-z0-9+\/=]+)$/.exec(String(p.d||''));
+  if(!m)throw new Error('Foto harus berformat JPEG.');
+  const bin=atob(m[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  if(u.length>PHOTO_MAX)throw new Error('Foto terlalu besar (maksimal 1 MB).');
+  const slot=String(p.slot||'photo1').replace(/[^a-z0-9]/gi,'').slice(0,12)||'photo1',path=cid+'/'+slot+'_'+Date.now()+'.jpg';
+  const up=await sb.storage.from(BUCKET).upload(path,u,{contentType:'image/jpeg',cacheControl:'31536000'});
+  if(up.error)throw new Error('Gagal mengunggah foto: '+up.error.message);
+  const ls=await sb.storage.from(BUCKET).list(cid,{limit:100});
+  const old=(ls.data||[]).filter(f=>f.name.indexOf(slot+'_')===0&&cid+'/'+f.name!==path).map(f=>cid+'/'+f.name).sort().slice(0,-1);
+  if(old.length)await sb.storage.from(BUCKET).remove(old);
+  const signed=await sb.storage.from(BUCKET).createSignedUrl(path,3600);
+  if(signed.error||!signed.data?.signedUrl)throw new Error('Gagal membuat tautan foto: '+(signed.error?.message||''));
+  return{url:signed.data.signedUrl,path:path}}
 
     /* admin */
     case 'aList':  return rpc('admin_list');
