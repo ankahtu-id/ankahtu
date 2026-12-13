@@ -1303,4 +1303,69 @@ window.dash=function(el){
  img.src=LOGO;
 })();
 </script>
+ <style>
+/* ===== PATCH v5: palet teal-biru, tanpa coklat ===== */
+:root{
+  --p:#0B8A94!important;
+  --a:#0B8A94!important;
+  --icon:#0B8A94!important;
+  --logo:#0B8A94!important;
+}
+body.dm{ --p:#4FD1C5!important; --a:#4FD1C5!important; --icon:#4FD1C5!important }
+
+/* ---------- menu sidebar ---------- */
+.nav a,.nav a.on,.nav a:hover{color:#fff!important}
+.nav a:hover{background:rgba(255,255,255,.16)!important;box-shadow:none!important}
+.nav a.on{background:rgba(255,255,255,.26)!important;font-weight:600;box-shadow:none!important}
+.nav a.nv-out,.nav a.nv-out:hover{color:#1C75BC!important}
+.nav .ni,.nav a:hover .ni,.nav a.on .ni{stroke:#fff}
+.nav a.nv-out .ni,.nav a.nv-out:hover .ni{stroke:#1C75BC}
+
+/* ---------- tombol ---------- */
+.btn{background:#0B8A94!important;border-color:#0B8A94!important;color:#fff!important}
+.btn:hover{background:#087480!important;border-color:#087480!important;opacity:1}
+.btn.s{background:#fff!important;color:#0B8A94!important;border-color:#0B8A94!important}
+.btn.s:hover{background:#e6f5f6!important}
+.btn.r{background:#fff!important;color:#c62828!important;border-color:#c62828!important}
+body.dm .btn.s{background:#202c4b!important;color:#7fe3da!important;border-color:#4FD1C5!important}
+body.dm .btn.s:hover{background:#2a3d66!important}
+body.dm .btn.r{background:#202c4b!important;color:#ff9a97!important;border-color:#ff7b78!important}
+
+/* ---------- tabel: tidak ada lagi baris putih/krem ---------- */
+td{color:var(--ft)}
+th{color:#07565e;background:#cfe9ec}
+table tr:nth-child(even){background:#eef7f8}
+table tr:nth-child(odd){background:#e1f0f2}
+table tr:hover{background:#c5e4e8}
+table tr:hover td{color:#0d2b33}
+
+body.dm th{background:#26345a;color:#fff}
+body.dm table tr:nth-child(even){background:#1b2744}
+body.dm table tr:nth-child(odd){background:#202c4b}
+body.dm table tr:hover{background:#2c4470}
+body.dm table tr:hover td{color:#fff}
+body.dm td{color:#e7ecf8}
+
+/* ---------- chip, catatan, progres, input ---------- */
+.chip{background:#e1f3f4!important;color:#075e66!important;border-color:#b7dde1!important}
+body.dm .chip{background:rgba(79,209,197,.14)!important;color:#9eeee6!important;border-color:rgba(79,209,197,.3)!important}
+.note{border-left-color:#0B8A94}
+.bar i,.sbar i{background:#0B8A94}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(11,138,148,.35);border-color:#0B8A94}
+body.dm input:focus,body.dm select:focus,body.dm textarea:focus{border-color:#4FD1C5;outline-color:rgba(79,209,197,.4)}
+input[type=checkbox]{accent-color:#0B8A94}
+.hminus,.route-date{color:#0B8A94}
+.vcard{border-top-color:#0B8A94}
+.vtag{background:#e1f3f4;color:#075e66}
+
+/* ---------- halaman login (hapus blok ini kalau mau login tetap coklat) ---------- */
+#login{--lb:#0B8A94;--lbd:#087480;--lbn:#0b4f66}
+.lc h2,.lc label,.lg-sub{color:#0b4f66}
+.lg-hook{color:#2f6f86}
+.lc input{border-color:#9ccfd6}
+.lc input:focus{box-shadow:0 0 0 4px rgba(11,138,148,.18)}
+.lc input::placeholder{color:#7fa9b3}
+.eye-btn{color:#4f8a94}
+.eye-btn:hover{background:#e1f3f4;color:#0B8A94}
+</style>
 </body>
