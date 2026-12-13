@@ -1368,4 +1368,63 @@ input[type=checkbox]{accent-color:#0B8A94}
 .eye-btn{color:#4f8a94}
 .eye-btn:hover{background:#e1f3f4;color:#0B8A94}
 </style>
+ <script>
+/* ===== PATCH v6: Kebutuhan & Seserahan (dibayar = selesai, kolom link) + spreadsheet hanya Daftar Tamu ===== */
+(function(){
+'use strict';
+
+/* 1. Kolom: hapus "Selesai", tambah "Keterangan / Link Pembelian" */
+['needs','seserahan'].forEach(function(k){
+ var M=MODS[k];
+ M.cols=M.cols.filter(function(c){return c.k!=='done'});
+ M.cols.forEach(function(c){if(c.k==='paid')c.l='Sudah dibayar (otomatis selesai)'});
+ if(!M.cols.some(function(c){return c.k==='link'}))
+  M.cols.push({k:'link',l:'Keterangan / Link Pembelian',ta:1});
+});
+
+/* 2. Sinkron: selesai = sudah dibayar (dipakai dashboard, progres, grafik, PDF) */
+function syncDone(){
+ try{['needs','seserahan'].forEach(function(k){
+  if(!D[k]||!D[k].rows)return;
+  D[k].rows.forEach(function(r){r.done=r.paid?1:0});
+ })}catch(e){}
+}
+
+var _save=window.save;
+window.save=function(m){syncDone();return _save(m)};
+
+var _dash=window.dash;
+window.dash=function(el){syncDone();return _dash(el)};
+
+var _tbl=window.tbl;
+window.tbl=function(k){
+ syncDone();
+ _tbl(k);
+ if(k!=='needs'&&k!=='seserahan')return;
+ /* ubah URL di kolom link menjadi tautan yang bisa diklik */
+ var M=MODS[k],idx=M.cols.findIndex(function(c){return c.k==='link'});
+ if(idx<0)return;
+ document.querySelectorAll('#tw table tr').forEach(function(tr,i){
+  if(i===0)return;
+  var td=tr.children[idx+1];if(!td)return;
+  var txt=td.textContent;
+  if(!/https?:\/\//i.test(txt))return;
+  td.innerHTML=esc(txt).replace(/(https?:\/\/[^\s<]+)/gi,
+   '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+ });
+};
+
+/* 3. Tombol Spreadsheet hanya untuk Daftar Tamu */
+var _mod=window.mod;
+window.mod=function(el,k){
+ _mod(el,k);
+ if(k!=='guests'){
+  el.querySelectorAll('[data-a="xls"]').forEach(function(b){b.remove()});
+ }
+};
+
+/* data lama: samakan status sekarang */
+syncDone();
+})();
+</script>
 </body>
