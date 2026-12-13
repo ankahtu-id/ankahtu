@@ -1281,4 +1281,29 @@ window.dash=function(el){
 };
 })();
 </script>
+ <script>
+(function(){
+ var img=new Image();
+ img.onload=function(){
+  var S=128,c=document.createElement('canvas');c.width=c.height=S;
+  var x=c.getContext('2d');
+  /* latar coklat membulat */
+  x.fillStyle='#8B5A2B';x.beginPath();
+  if(x.roundRect)x.roundRect(0,0,S,S,28);else x.rect(0,0,S,S);
+  x.fill();
+  /* logo diubah jadi putih, apa pun warna aslinya */
+  var t=document.createElement('canvas');t.width=t.height=S;
+  var y=t.getContext('2d'),w=S*.78,h=w*img.height/img.width;
+  y.drawImage(img,(S-w)/2,(S-h)/2,w,h);
+  y.globalCompositeOperation='source-in';y.fillStyle='#fff';y.fillRect(0,0,S,S);
+  x.drawImage(t,0,0);
+  var url=c.toDataURL('image/png');
+  document.querySelectorAll('link[rel~="icon"]').forEach(function(l){l.remove()});
+  ['icon','apple-touch-icon'].forEach(function(r){
+   var l=document.createElement('link');l.rel=r;l.type='image/png';l.href=url;document.head.appendChild(l);
+  });
+ };
+ img.src=LOGO;
+})();
+</script>
 </body>
