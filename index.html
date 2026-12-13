@@ -1427,4 +1427,93 @@ window.mod=function(el,k){
 syncDone();
 })();
 </script>
+ <style>
+/* ===== PATCH v7: login selaras dashboard (navy + teal-biru) ===== */
+
+/* latar halaman login: navy dengan cahaya teal & biru, sama seperti dashboard */
+#login{
+  background:
+    radial-gradient(70% 60% at 8% 100%, rgba(0,169,157,.28) 0%, transparent 60%),
+    radial-gradient(60% 55% at 95% 0%, rgba(28,117,188,.30) 0%, transparent 60%),
+    linear-gradient(160deg,#080f21 0%,#0d1322 55%,#101a33 100%) !important;
+}
+
+/* kartu */
+#login .lg-card{
+  background:#131c36;
+  box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.07),0 0 60px rgba(0,169,157,.12);
+}
+
+/* ---------- sisi foto: diberi warna teal-biru agar menyatu ---------- */
+#login .lg-art{
+  background:linear-gradient(#0008,#0000 40%),var(--ph) center/cover no-repeat;
+  isolation:isolate;
+}
+#login .lg-art::before{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(155deg,#00A99D 0%,#1C75BC 100%);
+  mix-blend-mode:color;opacity:.75;
+}
+#login .lg-art::after{
+  content:"Rencanakan hari istimewa Anda, tenang dan terarah.";
+  position:absolute;left:36px;right:18%;bottom:34px;z-index:2;
+  color:#fff;font-family:'Fondamento','Playfair Display',serif;font-size:1.35rem;line-height:1.4;
+  text-shadow:0 2px 14px rgba(0,0,0,.6);
+  background:linear-gradient(#0000,#0000);
+}
+#login .lg-brand{z-index:3}
+
+/* ---------- sisi formulir ---------- */
+#login .lg-form{background:#131c36}
+#login .lc h2{color:#ffffff;text-shadow:0 0 24px rgba(0,169,157,.35)}
+#login .lg-hook{color:#7fd8e0}
+#login .lg-sub{color:#8fa3c7}
+#login .lc label{color:#a9bbdc}
+#login .lbl{color:#a9bbdc}
+
+#login .lc input{
+  background:#202c4b !important;
+  color:#e7ecf8 !important;
+  border:1px solid #2a3757 !important;
+}
+#login .lc input::placeholder{color:#7e90b5}
+#login .lc input:focus{
+  border-color:#4FD1C5 !important;
+  box-shadow:0 0 0 4px rgba(79,209,197,.2) !important;
+}
+#login .lc input:-webkit-autofill{
+  -webkit-box-shadow:0 0 0 50px #202c4b inset !important;
+  -webkit-text-fill-color:#e7ecf8 !important;
+}
+#login .eye-btn{color:#9fb4d6}
+#login .eye-btn:hover{background:rgba(255,255,255,.08);color:#4FD1C5}
+#login .err{color:#ff9a97}
+
+/* tombol: gradasi sama seperti sidebar */
+#login .btn{
+  background:linear-gradient(90deg,#00A99D 0%,#1C75BC 100%) !important;
+  border:0 !important;color:#fff !important;
+  box-shadow:0 10px 24px rgba(10,166,155,.32);
+}
+#login .btn:hover{filter:brightness(1.08);transform:translateY(-1px);opacity:1}
+
+#login .lg-note,#login .lg-note .line-ico{color:#7f93b8}
+
+/* ---------- HP ---------- */
+@media(max-width:850px){
+  #login{
+    background:
+      linear-gradient(rgba(8,15,33,.55),rgba(8,15,33,.75)),
+      linear-gradient(155deg,rgba(0,169,157,.55),rgba(28,117,188,.6)),
+      var(--ph) center/cover fixed !important;
+  }
+  #login .lg-card{background:transparent;box-shadow:none}
+  #login .lg-art::before,#login .lg-art::after{display:none}
+  #login .lg-form{
+    background:rgba(19,28,54,.78);
+    border:1px solid rgba(255,255,255,.12);
+    -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  }
+}
+</style>
 </body>
