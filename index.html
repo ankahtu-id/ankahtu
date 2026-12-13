@@ -1179,6 +1179,107 @@ A.recall=function(d,b){
  toast('Rundown versi '+ver+' diterapkan, versi sebelumnya diganti');
 };
 })();
+<style>
+/* ===== PATCH v4: komposisi dashboard ===== */
+.d-top{display:grid;grid-template-columns:minmax(300px,.75fr) 2fr;gap:20px;align-items:stretch}
+.d-top > .d-prof{grid-column:1}
+.d-rcol{display:flex;flex-direction:column;gap:20px;min-width:0}
+.d-rcol > .d-card:last-child{flex:1;display:flex;flex-direction:column}
+.d-rcol > .d-card:last-child .d-chart{flex:1;display:flex;align-items:center}
+.d-r2n{display:grid;grid-template-columns:1fr 1.5fr;gap:20px;align-items:stretch}
+.d-r2n > .d-card{display:flex;flex-direction:column}
+.d-r2n .d-donut{flex:1;display:grid;place-items:center}
+.d-r3.r3x{grid-template-columns:repeat(3,1fr)}
+@media(max-width:1180px){.d-top{grid-template-columns:1fr}.d-r2n{grid-template-columns:1fr}}
+@media(max-width:900px){.d-r3.r3x{grid-template-columns:1fr}}
+
+/* profil: sapaan di atas foto, foto lebih kecil */
+.d-prof{display:flex!important;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px}
+.d-hello-top{font-size:.82rem!important;letter-spacing:.14em!important;font-weight:700!important;margin:0!important;opacity:.9!important}
+.d-prof .d-av{width:100%!important;max-width:270px!important;height:auto!important;aspect-ratio:4/5;flex:none!important;border-radius:24px!important;margin:0 auto}
+.d-prof .d-name{font-size:1.45rem;margin:0}
+.d-pdate{font-size:.7rem;font-weight:600;letter-spacing:.04em;opacity:.7}
+
+/* Menuju Hari H: polos tanpa kotak warna */
+.hh{display:flex;flex-direction:column;justify-content:center}
+.hh-label{font-size:.85rem;font-weight:700;letter-spacing:.14em;opacity:.8}
+.hh-num{font-size:4rem;font-weight:700;line-height:1.1;margin:4px 0 8px;color:var(--c-tl)}
+.hh-num small{font-size:1.3rem;font-weight:600;color:inherit;opacity:.85}
+.hh .cd{margin:6px 0 4px;gap:6px 26px}
+.hh .cd div{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;min-width:0!important;text-align:left;font-size:.78rem}
+.hh .cd b{font-size:2rem!important;color:inherit!important;font-weight:700}
+</style>
+<script>
+(function(){
+'use strict';
+
+/* hitung cepat: angka naik dari 0 ke nilai akhir */
+function countUp(node){
+ var txt=node.textContent,m=txt.match(/-?\d[\d.]*/);if(!m)return;
+ var raw=m[0],hasDot=/^-?\d{1,3}(\.\d{3})+$/.test(raw),target=parseFloat(hasDot?raw.replace(/\./g,''):raw);
+ if(isNaN(target)||target===0)return;
+ var pre=txt.slice(0,m.index),post=txt.slice(m.index+raw.length),t0=null,dur=1300;
+ function fmt(v){return(hasDot||Math.abs(target)>=1000)?v.toLocaleString('id-ID'):String(v)}
+ function step(ts){
+  if(!node.isConnected)return;
+  if(t0===null)t0=ts;
+  var p=Math.min(1,(ts-t0)/dur),e=1-Math.pow(1-p,3);
+  if(p<1){node.textContent=pre+fmt(Math.round(target*e))+post;requestAnimationFrame(step)}
+  else node.textContent=txt;
+ }
+ node.textContent=pre+'0'+post;requestAnimationFrame(step);
+}
+
+var _d2=window.dash,lastAnim=0;
+window.dash=function(el){
+ _d2(el);
+ var wrap=el.querySelector('.d-wrap');if(!wrap)return;
+ var r1=wrap.querySelector('.d-r1'),r2=wrap.querySelector('.d-r2'),r3=wrap.querySelector('.d-r3'),hd=wrap.querySelector('.d-sec'),ag=wrap.querySelector('.d-agenda');
+ if(!r1||!r2||!r3||!hd||!ag)return;
+ var prof=r1.children[0],hari=r1.children[1],chart=r2.children[0],prog=r2.children[1];
+
+ /* profil: sapaan -> foto -> nama -> tanggal (persentase dihapus) */
+ var av=prof.querySelector('.d-av'),nm=prof.querySelector('.d-name'),hello=prof.querySelector('.d-hello'),de=prof.querySelector('.d-pf span:last-child');
+ var dtxt=de?de.textContent:'';
+ prof.innerHTML='';
+ hello.className='d-hello d-hello-top';
+ var pd=document.createElement('div');pd.className='d-pdate';pd.textContent=dtxt;
+ prof.appendChild(hello);prof.appendChild(av);prof.appendChild(nm);prof.appendChild(pd);
+
+ /* Menuju Hari H: polos, tanpa tile Total Tamu */
+ var cd=hari.querySelector('#cd'),dt=hari.querySelector('#dt');
+ var n=(S.date&&!isNaN(new Date(S.date)))?Math.max(0,Math.ceil((new Date(S.date)-new Date())/864e5)):null;
+ hari.innerHTML='';hari.classList.add('hh');
+ var lab=document.createElement('div');lab.className='hh-label';lab.textContent='MENUJU HARI H';
+ var num=document.createElement('div');num.className='hh-num';
+ num.innerHTML=n===null?'<span>-</span>':'<span>'+n+'</span> <small>hari</small>';
+ hari.appendChild(lab);hari.appendChild(num);
+ if(cd)hari.appendChild(cd);
+ if(dt)hari.appendChild(dt);
+
+ /* hapus kartu Tamu Undangan */
+ var secs=r3.querySelectorAll(':scope > section');
+ if(secs.length>=4)secs[secs.length-1].remove();
+ r3.classList.remove('r4');r3.classList.add('r3x');
+
+ /* susun ulang agar tidak ada ruang kosong */
+ var top=document.createElement('div');top.className='d-top';
+ var rcol=document.createElement('div');rcol.className='d-rcol';
+ rcol.appendChild(hari);rcol.appendChild(chart);
+ top.appendChild(prof);top.appendChild(rcol);
+ var r2n=document.createElement('div');r2n.className='d-r2n';
+ r2n.appendChild(prog);r2n.appendChild(ag);
+ wrap.innerHTML='';
+ wrap.appendChild(top);wrap.appendChild(r2n);wrap.appendChild(hd);wrap.appendChild(r3);
+
+ /* animasi hitung cepat untuk semua angka (tidak diulang saat simpan data) */
+ if(Date.now()-lastAnim>4000){
+  lastAnim=Date.now();
+  el.querySelectorAll('.hh-num span,.d-g .vl,.d-g svg text,.d-donut svg text').forEach(countUp);
+ }
+};
+})();
+</script>
 </script>
 </body>
 </html>
