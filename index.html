@@ -1051,7 +1051,8 @@ const A={
  ares:async d=>{const p=prompt('Password baru untuk '+d.u+' (min. 8, huruf + angka):');if(!p)return;try{await api('aReset',{username:d.u,password:p});toast('Password direset')}catch(e){fail(e)}}
 };
 const C={
- tog:(d,el)=>{const r=D[d.k].rows.find(x=>x.id===d.id);if(r){r[d.field||'done']=el.checked?1:0;save(d.k);tbl(d.k);if(CUR==='dash'||d.k==='needs'||d.k==='seserahan')render()}},D[d.m]=Object.assign(D[d.m]||{},{img:r.url,path:r.path});
+  tog:(d,el)=>{const r=D[d.k].rows.find(x=>x.id===d.id);if(r){r[d.field||'done']=el.checked?1:0;save(d.k);tbl(d.k);if(CUR==='dash'||d.k==='needs'||d.k==='seserahan')render()}},
+ img:async(d,el)=>{const f=el.files&&el.files[0];if(!f)return;try{toast('Mengunggah foto...');const data=await img(f,+d.w||800,+d.q||0.8,PHOTO_MAX-4096);const r=await api('upImg',{d:data,slot:d.m});D[d.m]=Object.assign(D[d.m]||{},{img:r.url,path:r.path});await save(d.m);el.value='';settings($('#main'))}catch(e){fail(e)}},
  acc:(d,el)=>{S.access=Object.assign({},S.access,{[d.u]:el.value});D.settings=S;save('settings').then(ok=>{if(ok)toast('Hak akses akun diperbarui.')})},
  coordDone:(d,el)=>{const row=(D.coordTasks.rows||[]).find(x=>x.id===d.id);if(!row)return;row.done=el.checked?1:0;save('coordTasks').then(ok=>{if(ok&&window.ANKAHTU_ACCESS_MODE==='coordinator')coordinatorView()})},
  theme:liveT
