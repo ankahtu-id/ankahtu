@@ -739,7 +739,13 @@ async function api(a,p){
       const r=await rpc('load_all'),d=r.data||{};
       const st=d.settings||{name1:r.couple.name1,name2:r.couple.name2,date:'',theme:DEF_THEME};
       st.access=r.access;d.settings=st;lastAccess=JSON.stringify(r.access);CID=r.couple.id;
-      return{data:d,accounts:r.accounts,couple:r.couple,user:r.user,accessMode:r.mode}}
+      for(const k of Object.keys(d)){
+  if(d[k]&&d[k].path){
+    const s=await sb.storage.from(BUCKET).createSignedUrl(d[k].path,60*60*24*365);
+    if(s.data&&s.data.signedUrl)d[k].img=s.data.signedUrl;
+  }
+}
+     return{data:d,accounts:r.accounts,couple:r.couple,user:r.user,accessMode:r.mode}}
     case 'save':{
       const m=p.m,d=Object.assign({},p.d||{}),acc=d.access,exp=(d._v==null?null:d._v);
       delete d.access;delete d._v;
@@ -1045,8 +1051,7 @@ const A={
  ares:async d=>{const p=prompt('Password baru untuk '+d.u+' (min. 8, huruf + angka):');if(!p)return;try{await api('aReset',{username:d.u,password:p});toast('Password direset')}catch(e){fail(e)}}
 };
 const C={
- tog:(d,el)=>{const r=D[d.k].rows.find(x=>x.id===d.id);if(r){r[d.field||'done']=el.checked?1:0;save(d.k);tbl(d.k);if(CUR==='dash'||d.k==='needs'||d.k==='seserahan')render()}},
- img:async(d,el)=>{if(!el.files[0])return;try{toast('Mengunggah foto...');const prev=(D[d.m]||{}).img||'';const im=await img(el.files[0],+d.w,+d.q,250000);const r=await api('upImg',{slot:d.m,d:im});D[d.m]=Object.assign(D[d.m]||{},{img:r.url});const ok=await save(d.m);if(!ok){D[d.m].img=prev;return}settings($('#main'))}catch(e){toast(''+e.message)}},
+ tog:(d,el)=>{const r=D[d.k].rows.find(x=>x.id===d.id);if(r){r[d.field||'done']=el.checked?1:0;save(d.k);tbl(d.k);if(CUR==='dash'||d.k==='needs'||d.k==='seserahan')render()}},D[d.m]=Object.assign(D[d.m]||{},{img:r.url,path:r.path});
  acc:(d,el)=>{S.access=Object.assign({},S.access,{[d.u]:el.value});D.settings=S;save('settings').then(ok=>{if(ok)toast('Hak akses akun diperbarui.')})},
  coordDone:(d,el)=>{const row=(D.coordTasks.rows||[]).find(x=>x.id===d.id);if(!row)return;row.done=el.checked?1:0;save('coordTasks').then(ok=>{if(ok&&window.ANKAHTU_ACCESS_MODE==='coordinator')coordinatorView()})},
  theme:liveT
